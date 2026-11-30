@@ -9,15 +9,19 @@ vendor/
 
 # Build outputs
 dist/
+dist-ssr/
 build/
 out/
 coverage/
 
 # Logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
+yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
 # Temporary files
 .tmp/
@@ -42,3 +46,10 @@ venv/
 # Local databases
 *.sqlite
 *.sqlite3
+
+# Local environment files
+*.local
+
+# Technical spike local assets
+experiments/**/input/
+experiments/**/output/

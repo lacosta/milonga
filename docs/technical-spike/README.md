@@ -1,8 +1,8 @@
-# MILONGA - Technical Spike
+# Milonga - Technical Spike
 
 **Status:** In progress
-**Version:** 0.1
-**Product:** MILONGA
+**Version:** 0.3
+**Product:** Milonga
 **Reference:** Product Requirements Document (PRD) 0.1
 
 ## 1. Purpose
@@ -30,9 +30,13 @@ Questions to answer:
 - What are the memory and processing-time requirements?
 - What are the model licensing and distribution restrictions?
 
-Initial candidate: Demucs with ONNX Runtime.
+**Initial candidate:** Demucs with ONNX Runtime.
 
-This is an investigation candidate, not a final technology decision.
+**Initial implementation:** A community ONNX implementation of Demucs, executed through ONNX Runtime Web with WebGPU requested as the execution provider.
+
+**Current validation status:** Initial full-track validation successful. A 197.41-second recording was processed in 66.46 seconds, generating a drum stem that was subjectively evaluated as promising.
+
+This is an initial technical result, not a final technology decision or production validation.
 
 ### 2.2. Drum Transcription
 
@@ -119,6 +123,8 @@ Key considerations:
 
 The intended experience should not require Python, command-line tools, API keys, additional software installations, or paid external processing services.
 
+**Initial validation:** Browser-based source separation has been successfully executed in the current test environment. The remaining pipeline components have not yet been validated.
+
 ## 3. Scope
 
 ### In scope
@@ -184,6 +190,7 @@ Whenever possible, experiments should use representative songs from different ge
 ### Spike 01 - Audio Source Separation
 
 **Priority:** Highest
+**Status:** Completed - Initial Validation
 
 Validate the extraction of a usable drum stem from a mixed audio track.
 
@@ -192,18 +199,59 @@ Initial investigation:
 - Evaluate Demucs and its available model variants.
 - Investigate ONNX model compatibility.
 - Evaluate ONNX Runtime Web.
-- Compare WebGPU and WebAssembly execution.
+- Investigate WebGPU and WebAssembly execution.
 - Measure separation quality, processing time, and memory usage.
 
-**Expected outcome:** A locally processed drum stem with sufficient quality to proceed to transcription experiments.
+**Initial implementation:**
+
+- Demucs-based drum specialist ONNX model.
+- ONNX Runtime Web 1.31.1.
+- WebGPU requested as the execution provider.
+- Chunked inference with overlap-add reconstruction.
+- Browser-based audio processing.
+
+**Observed result:**
+
+- Full-track duration: 197.41 seconds.
+- Number of chunks: 34.
+- Processing time: 66.46 seconds.
+- Real-time factor: 0.337.
+- Subjective listening assessment: predominantly isolated drums, with no obvious cuts or jumps.
+- One very brief interference-like artifact was noticed.
+- All inference chunks completed successfully.
+
+**Additional investigation:**
+
+- Direct model loading without the `fixFloat64` helper failed during ONNX Runtime session creation.
+- The previous implementation, which includes the helper, successfully created the session and processed the complete recording.
+- The helper reported 342 tensors inspected, with zero casts and zero type conversions.
+- The reason for the different loading behavior remains unknown.
+
+**Current conclusion:** The initial full-track test is successful and justifies continuing to Spike 02. Browser-based source separation has been demonstrated in the tested environment, but further evaluation is required before considering it validated for production.
+
+Detailed results: [Experiment 01 - Source Separation](../../experiments/01-source-separation/README.md).
 
 ### Spike 02 - Drum Transcription
 
+**Priority:** Next
+**Status:** Pending
+
 Evaluate transcription approaches using isolated drum stems.
+
+Initial investigation:
+
+- Identify candidate drum transcription models and approaches.
+- Evaluate detection of individual drum instruments.
+- Measure hit timestamp accuracy.
+- Investigate false positives and missed hits.
+- Determine whether transcription can run locally in the browser.
+- Evaluate compatibility with the current source separation output.
 
 **Expected outcome:** Structured drum events with instrument classification and timestamps.
 
 ### Spike 03 - Musical Event Processing
+
+**Status:** Pending
 
 Investigate how to convert detected events into meaningful rhythmic patterns and musical structures.
 
@@ -211,17 +259,23 @@ Investigate how to convert detected events into meaningful rhythmic patterns and
 
 ### Spike 04 - Difficulty Generation
 
+**Status:** Pending
+
 Investigate approaches for generating beginner, intermediate, and advanced versions of the same pattern.
 
 **Expected outcome:** Musically coherent patterns with distinguishable complexity levels.
 
 ### Spike 05 - Interactive Learning Representation
 
+**Status:** Pending
+
 Prototype traditional notation and instrument-based visual lanes.
 
 **Expected outcome:** A representation that allows users to understand and follow a drum pattern.
 
 ### Spike 06 - End-to-End Browser Validation
+
+**Status:** Pending
 
 Combine the validated components into a complete local processing pipeline.
 
@@ -248,9 +302,11 @@ All success criteria must be evaluated through actual experiments rather than as
 
 The following questions remain subject to technical validation:
 
-- Which source separation model provides the best balance between quality and performance?
+- Does the current source separation model provide sufficient quality across different musical styles?
+- Can the brief interference-like artifact be reproduced and explained?
+- Why does direct model loading fail without the `fixFloat64` helper?
 - Is ONNX Runtime Web suitable for the complete processing pipeline?
-- Can WebGPU provide sufficient acceleration across supported browsers?
+- Can WebGPU provide sufficient acceleration across supported browsers and hardware?
 - Which drum transcription approach provides the most reliable results?
 - How should musical timing and tempo be represented?
 - How can difficulty levels be generated without compromising musical identity?
@@ -274,4 +330,4 @@ Technical decisions should be based on reproducible results whenever possible.
 
 ---
 
-_The goal of this Technical Spike is not to build MILONGA yet. It is to prove that its core experience is technically achievable._
+_The goal of this Technical Spike is not to build Milonga yet. It is to prove that its core experience is technically achievable._
