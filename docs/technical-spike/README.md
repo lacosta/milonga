@@ -1,7 +1,7 @@
 # Milonga - Technical Spike
 
 **Status:** In progress
-**Version:** 0.3
+**Version:** 0.4
 **Product:** Milonga
 **Reference:** Product Requirements Document (PRD) 0.1
 
@@ -210,15 +210,23 @@ Initial investigation:
 - Chunked inference with overlap-add reconstruction.
 - Browser-based audio processing.
 
-**Observed result:**
+**Observed results:**
 
-- Full-track duration: 197.41 seconds.
-- Number of chunks: 34.
-- Processing time: 66.46 seconds.
-- Real-time factor: 0.337.
+| Metric           | Initial execution | Latest execution |
+| ---------------- | ----------------: | ---------------: |
+| Source duration  |          197.41 s |         197.41 s |
+| Number of chunks |                34 |               34 |
+| Processing time  |           97.48 s |          66.46 s |
+| Real-time factor |             0.494 |            0.337 |
+
+The latest execution was approximately 31.8% faster than the initial execution.
+
+Latest execution observations:
+
+- All 34 inference chunks completed successfully.
+- The reconstructed drum stem duration matched the original recording.
 - Subjective listening assessment: predominantly isolated drums, with no obvious cuts or jumps.
 - One very brief interference-like artifact was noticed.
-- All inference chunks completed successfully.
 
 **Additional investigation:**
 
@@ -226,6 +234,10 @@ Initial investigation:
 - The previous implementation, which includes the helper, successfully created the session and processed the complete recording.
 - The helper reported 342 tensors inspected, with zero casts and zero type conversions.
 - The reason for the different loading behavior remains unknown.
+
+**Output handling:**
+
+The reconstructed drum stem currently exists in browser memory and is played directly through the browser's audio output. Automatic audio export or persistent storage has not been implemented. Therefore, the experiment does not generate an output audio file in the local `output/` directory.
 
 **Current conclusion:** The initial full-track test is successful and justifies continuing to Spike 02. Browser-based source separation has been demonstrated in the tested environment, but further evaluation is required before considering it validated for production.
 
@@ -248,6 +260,8 @@ Initial investigation:
 - Evaluate compatibility with the current source separation output.
 
 **Expected outcome:** Structured drum events with instrument classification and timestamps.
+
+Detailed investigation: [Spike 02 - Drum Transcription](./02-drum-transcription.md).
 
 ### Spike 03 - Musical Event Processing
 

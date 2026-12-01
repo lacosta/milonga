@@ -1,7 +1,7 @@
 # Spike 01 - Drum Source Separation
 
 **Status:** Completed - Initial Validation
-**Version:** 0.2
+**Version:** 0.3
 **Area:** Audio Processing
 **Reference:** [Technical Spike](README.md)
 **Related Product Requirements:** [PRD](../product/PRD.md)
@@ -158,15 +158,17 @@ The brief interference artifact should also be investigated in future experiment
 
 The complete song was processed using overlapping chunks.
 
-| Metric           | Result         |
-| ---------------- | -------------- |
-| Input duration   | 197.41 seconds |
-| Number of chunks | 34             |
-| Segment length   | 7.8 seconds    |
-| Chunk stride     | 5.85 seconds   |
-| Processing time  | 97.48 seconds  |
-| Real-time factor | 0.494          |
-| Output duration  | 197.41 seconds |
+Two full-track executions were completed on the same test environment.
+
+| Metric           | Initial execution | Latest execution |
+| ---------------- | ----------------- | ---------------- |
+| Input duration   | 197.41 seconds    | 197.41 seconds   |
+| Number of chunks | 34                | 34               |
+| Segment length   | 7.8 seconds       | 7.8 seconds      |
+| Chunk stride     | 5.85 seconds      | 5.85 seconds     |
+| Processing time  | 97.48 seconds     | 66.46 seconds    |
+| Real-time factor | 0.494             | 0.337            |
+| Output duration  | 197.41 seconds    | 197.41 seconds   |
 
 The real-time factor is calculated as:
 
@@ -174,7 +176,11 @@ The real-time factor is calculated as:
 
 A factor below 1 means that processing completed faster than the duration of the original recording.
 
-The experiment therefore processed the 197.41-second recording in approximately 97.48 seconds on the tested hardware.
+The latest execution processed the 197.41-second recording in approximately 66.46 seconds on the tested hardware.
+
+The latest execution was approximately 31.8% faster than the initial execution.
+
+These measurements represent two executions of the same experiment and do not establish consistent performance across different devices or environments.
 
 Peak memory consumption and detailed CPU/GPU utilization were not measured.
 
@@ -185,6 +191,10 @@ The experiment successfully executed model inference directly in the browser.
 No paid AI API or external audio processing service was required.
 
 The model itself was downloaded from an external hosting service. Audio processing was performed locally in the browser.
+
+The extracted drum stem was reconstructed in browser memory and played directly through the browser's audio output.
+
+No automatic audio export or file persistence was implemented. The `experiments/01-source-separation/output/` directory therefore remained empty.
 
 This validates the initial browser-based execution approach, but does not establish production readiness or compatibility with other browsers and devices.
 
@@ -231,7 +241,7 @@ This experiment should evaluate additional songs with different genres, arrangem
 
 **Status:** Partially completed
 
-The initial experiment measured total processing time and real-time factor on the available hardware.
+The initial and latest experiments measured total processing time and real-time factor on the available hardware.
 
 Further investigation is required to measure memory consumption, CPU/GPU utilization and performance across different devices.
 
@@ -241,7 +251,9 @@ Further investigation is required to measure memory consumption, CPU/GPU utiliza
 
 | Sample | Genre                     | Duration | Processing Time | Quality   | Notes                                                             |
 | ------ | ------------------------- | -------- | --------------- | --------- | ----------------------------------------------------------------- |
-| SS-001 | Instrumental / Indie Rock | 197.41s  | 97.48s          | Promising | Predominantly drums; one very brief interference artifact noticed |
+| SS-001 | Instrumental / Indie Rock | 197.41s  | 66.46s          | Promising | Predominantly drums; one very brief interference artifact noticed |
+
+The latest execution completed in 66.46 seconds, compared with 97.48 seconds in the initial execution.
 
 ### Observations
 
@@ -252,7 +264,8 @@ Further investigation is required to measure memory consumption, CPU/GPU utiliza
 - No obvious cuts or jumps were noticed during playback.
 - The extracted audio was subjectively evaluated as predominantly drums.
 - A very brief interference artifact was noticed once.
-- Processing completed faster than real time on the tested hardware.
+- Both full-track executions completed faster than real time on the tested hardware.
+- The latest execution was approximately 31.8% faster than the initial execution.
 
 ### Limitations
 
@@ -288,7 +301,9 @@ The experiment demonstrated that a pre-trained drum-specialized HTDemucs model c
 
 The extracted audio was subjectively evaluated as predominantly drums, with no obvious discontinuities during playback.
 
-Processing the complete 197.41-second recording took 97.48 seconds, achieving a real-time factor of 0.494 on the tested hardware.
+The latest execution processed the complete 197.41-second recording in 66.46 seconds, achieving a real-time factor of 0.337 on the tested hardware.
+
+The initial execution took 97.48 seconds, achieving a real-time factor of 0.494.
 
 These results provide sufficient evidence to justify investigating automatic drum transcription using the extracted stem as input.
 
@@ -302,7 +317,7 @@ The next investigation will be:
 
 The extracted drum stem will become the input for evaluating how accurately individual drum hits and their timing can be identified.
 
-The investigation should focus on identifying relevant drum events, including kick, snare, hi-hat and cymbals, while preserving their musical timing.
+The investigation should focus on identifying relevant drum events, including kick, snare, hi-hats and cymbals, while preserving their musical timing.
 
 ---
 
@@ -355,3 +370,50 @@ The evaluation was subjective and was not performed by a professional audio engi
 The initial experiment was successful.
 
 The results demonstrate that browser-based drum source separation is technically feasible on the tested hardware and provide a promising foundation for the next investigation into automatic drum transcription.
+
+### Experiment: SS-002 - Latest Full-Track Drum Separation
+
+**Date:** 2026-11-30
+**Model:** HTDemucs Fine-Tuned Drum Specialist
+**Model Version:** `htdemucs_ft_drums_fp16weights.onnx`
+**Runtime:** ONNX Runtime Web 1.31.1
+**Execution Provider:** WebGPU
+**Sample:** Liar - Jahzzar
+
+**Configuration:**
+
+- Input sample rate: 44,100 Hz.
+- Input channels: Stereo.
+- Segment length: 7.8 seconds.
+- Chunk stride: 5.85 seconds.
+- Overlapping chunk processing.
+- Browser-based inference.
+
+**Results:**
+
+- Model loading completed successfully.
+- Complete audio duration: 197.41 seconds.
+- Number of chunks: 34.
+- Processing time: 66.46 seconds.
+- Real-time factor: 0.337.
+- Output duration: 197.41 seconds.
+
+**Quality Assessment:**
+
+The complete drum stem was reconstructed and played successfully in the browser.
+
+The output duration matched the original recording duration.
+
+**Issues:**
+
+- Memory consumption was not measured.
+- CPU/GPU utilization was not measured.
+- Only one musical sample was evaluated.
+
+**Conclusion:**
+
+The second full-track execution completed successfully.
+
+Processing time improved from 97.48 seconds to 66.46 seconds on the same test environment.
+
+This provides an improved performance result for the initial browser-based source separation experiment, while further validation remains necessary.
